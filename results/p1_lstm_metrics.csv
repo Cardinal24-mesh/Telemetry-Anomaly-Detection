@@ -1,0 +1,4 @@
+,precision,recall,f1,events_found,false_alarms,mean_delay
+point,0.0,0.0,0.0,0/3,8,
+point_adjusted,0.0,0.0,0.0,0/3,8,
+range,0.0,0.0,0.0,0/3,8,

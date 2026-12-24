@@ -8,22 +8,27 @@ from Hundman et al. (2018). 81 channels, 104 labeled events in my run.
 ## Method
 1. **Baseline:** rolling z-score (window 100, threshold from training data).
 2. **LSTM:** 2 layers, 80 units; predicts the next value from the last 250.
-3. **State-space model:** Mamba-style (`mambapy`), 2 layers, width 64.
+3. **State-space model (SSM):** Mamba-style (`mambapy`), 2 layers, width 64.
+4. **LSTM + flat rule:** also flags a value that stays unchanged longer
+   than it ever did in training.
 
-Models 2 and 3 flag unusually large smoothed prediction errors
+The neural models flag unusually large smoothed prediction errors, using a
+dynamic threshold computed from past errors only. The first 70 test steps
+of each channel are not flagged by it.
 
 ## Results (all channels, 10 training epochs)
-| Metric | Z-score | LSTM | SSM |
-|---|---|---|---|
-| Events detected (of 104) | **81** | 74 | 73 |
-| False alarms per channel | 28.7 | **4.3** | 4.4 |
-| Range F1 | 0.159 | **0.194** | 0.184 |
-| Point F1 | 0.166 | **0.212** | 0.203 |
-| Point-adjusted F1 | 0.677 | 0.672 | 0.658 |
-| Mean delay (steps) | **102** | 142 | 169 |
+| Metric | Z-score | LSTM | LSTM + flat | SSM |
+|---|---|---|---|---|
+| Events detected (of 104) | 81 | 81 | **85** | 79 |
+| False alarms per channel | 28.7 | **4.4** | 5.5 | 5.3 |
+| Range F1 | 0.159 | **0.236** | 0.209 | 0.205 |
+| Point F1 | 0.166 | **0.301** | 0.272 | 0.278 |
+| Point-adjusted F1 | **0.677** | 0.626 | 0.568 | 0.617 |
+| Mean delay (steps) | 102 | 121 | **80** | 149 |
 
-The Mamba-style model did not improve on the LSTM.Both networks raised
-about 85% fewer false alarms than the baseline but missed more events.
+The LSTM detected as many events as the baseline with about 85% fewer false
+alarms. The flat rule caught 4 more events at the cost of more false alarms.
+The SSM did not improve on the LSTM.
 
 ![P-1 test data with labeled anomalies](results/p1_overview.png)
 
@@ -34,19 +39,12 @@ about 85% fewer false alarms than the baseline but missed more events.
 | Range F1 | 0.144 | 0.159 | 0.159 | 0.152 |
 | False alarms per channel | 30.4 | 30.2 | 28.7 | 28.2 |
 
-On channel P-1, the z-score scored **0.98 point-adjusted F1 but 0.04 point F1**.
-One hit gets credit for an entire anomaly.
+This is a sensitivity check on test data, not a way of choosing the window.
+
+On channel P-1, the z-score scored **0.98 point-adjusted F1 but 0.04 point F1**,
+because one hit gets credit for an entire anomaly.
 
 ## Limitations
 - The benchmark has been criticized for label quality and easy anomalies.
-- One random seed with only 10 training epochs in the full run.No pruning.
-- All range and point F1 scores are low.
-- Some channels change scale between train and test.
-- Delay only counts detected events, which differ between models.
-- On P-1, forecast errors fell during anomalies, so the networks struggled.
-
-## How to run
-Open the notebook in Colab (T4 GPU), upload the dataset zip when asked,
-and run the cells in order. The full run takes over an hour.
-
-Code license: MIT. The data has its own terms.
+- One random seed, 10 training epochs in the full run, and no pruning of alarms.
+- Only the first telemetry column is predicted.

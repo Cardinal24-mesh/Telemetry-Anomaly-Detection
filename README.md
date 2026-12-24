@@ -48,3 +48,16 @@ because one hit gets credit for an entire anomaly.
 - The benchmark has been criticized for label quality and easy anomalies.
 - One random seed, 10 training epochs in the full run, and no pruning of alarms.
 - Only the first telemetry column is predicted.
+- All range and point F1 scores are low.
+- Some channels change behavior between train and test.
+- Delay only counts detected events, which differ between models.
+- The flat rule was inspired by P-1's test labels.
+- On P-1, forecast errors were not higher during anomalies.
+
+## How to run
+Open the notebook in Colab (T4 GPU), upload the dataset zip when asked,
+and run the cells in order. The full run takes over an hour.
+
+Built with help from Claude.
+
+Code license: MIT. The data has its own terms.
